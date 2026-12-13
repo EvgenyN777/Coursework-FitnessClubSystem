@@ -69,4 +69,49 @@ public class FitnessClubService
     {
         return _data.MembershipTypes.FirstOrDefault(t => t.Id == typeId);
     }
+
+    public Membership IssueMembership(int clientId, int membershipTypeId, DateTime? startDate = null)
+    {
+        Client client = GetClientById(clientId)
+            ?? throw new InvalidOperationException($"Клиент с ID {clientId} не найден.");
+
+        MembershipType type = GetMembershipTypeById(membershipTypeId)
+            ?? throw new InvalidOperationException($"Тип абонемента с ID {membershipTypeId} не найден.");
+
+        DateTime actualStart = (startDate ?? DateTime.Today).Date;
+        DateTime endDate = actualStart.AddDays(type.DurationDays);
+        int nextId = _data.Memberships.Count > 0 ? _data.Memberships.Max(m => m.Id) + 1 : 1;
+
+        var membership = new Membership(
+            nextId,
+            client.Id,
+            type.Id,
+            actualStart,
+            endDate,
+            type.VisitsLimit
+        );
+
+        _data.Memberships.Add(membership);
+        _storage.Save(_data);
+
+        return membership;
+    }
+
+    public IReadOnlyList<Membership> GetAllMemberships()
+    {
+        return _data.Memberships.AsReadOnly();
+    }
+
+    public IReadOnlyList<Membership> GetMembershipsByClient(int clientId)
+    {
+        return _data.Memberships
+            .Where(m => m.ClientId == clientId)
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public Membership? GetMembershipById(int membershipId)
+    {
+        return _data.Memberships.FirstOrDefault(m => m.Id == membershipId);
+    }
 }
