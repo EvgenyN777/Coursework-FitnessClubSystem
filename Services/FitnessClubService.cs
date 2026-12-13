@@ -215,4 +215,29 @@ public class FitnessClubService
             .ToList()
             .AsReadOnly();
     }
+
+    public IReadOnlyList<Client> GetClientsSortedByName()
+    {
+        return _data.Clients
+            .OrderBy(c => c.FullName)
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public IReadOnlyList<Client> GetClientsSortedByVisitsCount()
+    {
+        return _data.Clients
+            .OrderByDescending(c => _data.Visits.Count(v => v.ClientId == c.Id))
+            .ThenBy(c => c.FullName)
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public IReadOnlyList<Membership> GetMembershipsSortedByEndDate()
+    {
+        return _data.Memberships
+            .OrderBy(m => m.EndDate)
+            .ToList()
+            .AsReadOnly();
+    }
 }
