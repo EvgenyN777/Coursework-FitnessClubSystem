@@ -240,4 +240,20 @@ public class FitnessClubService
             .ToList()
             .AsReadOnly();
     }
+
+    public Report BuildClientActivityReport(int clientId)
+    {
+        Client client = GetClientById(clientId)
+            ?? throw new InvalidOperationException($"Клиент с ID {clientId} не найден.");
+
+        var clientMemberships = GetMembershipsByClient(clientId);
+        var clientVisits = GetVisitsByClient(clientId);
+
+        return new ClientActivityReport(client, clientMemberships, clientVisits, _data.MembershipTypes);
+    }
+
+    public Report BuildClubSummaryReport()
+    {
+        return new ClubSummaryReport(_data.Clients, _data.MembershipTypes, _data.Memberships, _data.Visits);
+    }
 }
