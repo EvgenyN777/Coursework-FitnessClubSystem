@@ -114,4 +114,45 @@ public class FitnessClubService
     {
         return _data.Memberships.FirstOrDefault(m => m.Id == membershipId);
     }
+
+    public Membership RenewMembership(int membershipId, int membershipTypeId)
+    {
+        Membership membership = GetMembershipById(membershipId)
+            ?? throw new InvalidOperationException($"Абонемент с ID {membershipId} не найден.");
+
+        MembershipType type = GetMembershipTypeById(membershipTypeId)
+            ?? throw new InvalidOperationException($"Тип абонемента с ID {membershipTypeId} не найден.");
+
+        membership.Extend(type.DurationDays, type.VisitsLimit);
+        _storage.Save(_data);
+
+        return membership;
+    }
+
+    public Membership? GetClientActiveMembership(int clientId)
+    {
+        DateTime now = DateTime.Now;
+        return _data.Memberships
+            .Where(m => m.ClientId == clientId && m.IsActive(now))
+            .OrderByDescending(m => m.EndDate)
+            .FirstOrDefault();
+    }
+
+    public IReadOnlyList<Membership> GetActiveMemberships()
+    {
+        DateTime now = DateTime.Now;
+        return _data.Memberships
+            .Where(m => m.IsActive(now))
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public IReadOnlyList<Membership> GetExpiredMemberships()
+    {
+        DateTime now = DateTime.Now;
+        return _data.Memberships
+            .Where(m => !m.IsActive(now))
+            .ToList()
+            .AsReadOnly();
+    }
 }
