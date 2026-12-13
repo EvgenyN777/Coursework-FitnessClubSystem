@@ -194,4 +194,25 @@ public class FitnessClubService
             .ToList()
             .AsReadOnly();
     }
+
+    public IReadOnlyList<Client> SearchClients(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return GetAllClients();
+
+        string normalizedQuery = query.Trim();
+        return _data.Clients
+            .Where(c => c.FullName.Contains(normalizedQuery, StringComparison.OrdinalIgnoreCase)
+                     || c.Phone.Contains(normalizedQuery, StringComparison.OrdinalIgnoreCase))
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public IReadOnlyList<Membership> FilterMembershipsByType(int membershipTypeId)
+    {
+        return _data.Memberships
+            .Where(m => m.MembershipTypeId == membershipTypeId)
+            .ToList()
+            .AsReadOnly();
+    }
 }
