@@ -41,4 +41,32 @@ public class FitnessClubService
     {
         return _data.Clients.FirstOrDefault(c => c.Id == clientId);
     }
+
+    public MembershipType CreateMembershipType(string name, int durationDays, int? visitsLimit, decimal price)
+    {
+        string normalizedName = name?.Trim() ?? string.Empty;
+        bool nameExists = _data.MembershipTypes.Any(t =>
+            string.Equals(t.Name, normalizedName, StringComparison.OrdinalIgnoreCase));
+
+        if (nameExists)
+            throw new InvalidOperationException("Тип абонемента с таким названием уже существует.");
+
+        int nextId = _data.MembershipTypes.Count > 0 ? _data.MembershipTypes.Max(t => t.Id) + 1 : 1;
+        var membershipType = new MembershipType(nextId, normalizedName, durationDays, visitsLimit, price);
+
+        _data.MembershipTypes.Add(membershipType);
+        _storage.Save(_data);
+
+        return membershipType;
+    }
+
+    public IReadOnlyList<MembershipType> GetAllMembershipTypes()
+    {
+        return _data.MembershipTypes.AsReadOnly();
+    }
+
+    public MembershipType? GetMembershipTypeById(int typeId)
+    {
+        return _data.MembershipTypes.FirstOrDefault(t => t.Id == typeId);
+    }
 }
