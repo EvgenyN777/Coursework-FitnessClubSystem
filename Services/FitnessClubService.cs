@@ -174,4 +174,24 @@ public class FitnessClubService
 
         return visit;
     }
+
+    public IReadOnlyList<Visit> GetAllVisits()
+    {
+        return _data.Visits
+            .OrderByDescending(v => v.VisitDate)
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public IReadOnlyList<Visit> GetVisitsByClient(int clientId)
+    {
+        if (GetClientById(clientId) is null)
+            throw new InvalidOperationException($"Клиент с ID {clientId} не найден.");
+
+        return _data.Visits
+            .Where(v => v.ClientId == clientId)
+            .OrderByDescending(v => v.VisitDate)
+            .ToList()
+            .AsReadOnly();
+    }
 }
