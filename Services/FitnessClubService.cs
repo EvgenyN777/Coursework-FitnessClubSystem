@@ -155,4 +155,23 @@ public class FitnessClubService
             .ToList()
             .AsReadOnly();
     }
+
+    public Visit RegisterVisit(int clientId)
+    {
+        Client client = GetClientById(clientId)
+            ?? throw new InvalidOperationException($"Клиент с ID {clientId} не найден.");
+
+        Membership activeMembership = GetClientActiveMembership(client.Id)
+            ?? throw new InvalidOperationException("У клиента нет действующего абонемента для посещения.");
+
+        activeMembership.UseVisit();
+
+        int nextId = _data.Visits.Count > 0 ? _data.Visits.Max(v => v.Id) + 1 : 1;
+        var visit = new Visit(nextId, client.Id, activeMembership.Id);
+
+        _data.Visits.Add(visit);
+        _storage.Save(_data);
+
+        return visit;
+    }
 }
