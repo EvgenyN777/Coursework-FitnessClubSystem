@@ -12,6 +12,7 @@ public class FitnessClubService
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
         _data = _storage.Load();
+        SeedDefaultData();
     }
 
     public Client RegisterClient(string fullName, string phone)
@@ -255,5 +256,26 @@ public class FitnessClubService
     public Report BuildClubSummaryReport()
     {
         return new ClubSummaryReport(_data.Clients, _data.MembershipTypes, _data.Memberships, _data.Visits);
+    }
+
+    private void SeedDefaultData()
+    {
+        if (_data.Clients.Count > 0 || _data.MembershipTypes.Count > 0)
+            return;
+
+        var singleVisit = CreateMembershipType("Разовый визит", 1, 1, 500m);
+        var standard12 = CreateMembershipType("Стандарт (12 занятий)", 30, 12, 3200m);
+        var unlimited30 = CreateMembershipType("Безлимит на 30 дней", 30, null, 4500m);
+
+        var client1 = RegisterClient("Соколов Алексей Дмитриевич", "+7-918-111-22-33");
+        var client2 = RegisterClient("Морозова Елена Сергеевна", "+7-918-444-55-66");
+        var client3 = RegisterClient("Волков Максим Андреевич", "+7-918-777-88-99");
+
+        IssueMembership(client1.Id, standard12.Id, DateTime.Today.AddDays(-5));
+        IssueMembership(client2.Id, unlimited30.Id, DateTime.Today.AddDays(-10));
+        IssueMembership(client3.Id, singleVisit.Id, DateTime.Today.AddDays(-3));
+
+        RegisterVisit(client1.Id);
+        RegisterVisit(client2.Id);
     }
 }
