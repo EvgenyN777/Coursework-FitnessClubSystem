@@ -126,7 +126,7 @@ public class FitnessClubService
         MembershipType type = GetMembershipTypeById(membershipTypeId)
             ?? throw new InvalidOperationException($"Тип абонемента с ID {membershipTypeId} не найден.");
 
-        membership.Extend(type.DurationDays, type.VisitsLimit);
+        membership.Extend(type.Id, type.DurationDays, type.VisitsLimit);
         _storage.Save(_data);
 
         return membership;
@@ -269,9 +269,11 @@ public class FitnessClubService
         var standard12 = CreateMembershipType("Стандарт (12 занятий)", 30, 12, 3200m);
         var unlimited30 = CreateMembershipType("Безлимит на 30 дней", 30, null, 4500m);
 
-        var client1 = RegisterClient("Соколов Алексей Дмитриевич", "+7-918-111-22-33");
-        var client2 = RegisterClient("Морозова Елена Сергеевна", "+7-918-444-55-66");
-        var client3 = RegisterClient("Волков Максим Андреевич", "+7-918-777-88-99");
+        var client1 = new Client(1, "Соколов Алексей Дмитриевич", "+7-918-111-22-33", DateTime.Now.AddDays(-15));
+        var client2 = new Client(2, "Морозова Елена Сергеевна", "+7-918-444-55-66", DateTime.Now.AddDays(-20));
+        var client3 = new Client(3, "Волков Максим Андреевич", "+7-918-777-88-99", DateTime.Now.AddDays(-10));
+        _data.Clients.AddRange(new[] { client1, client2, client3 });
+        _storage.Save(_data);
 
         IssueMembership(client1.Id, standard12.Id, DateTime.Today.AddDays(-5));
         IssueMembership(client2.Id, unlimited30.Id, DateTime.Today.AddDays(-10));
@@ -280,6 +282,7 @@ public class FitnessClubService
         RegisterVisit(client1.Id);
         RegisterVisit(client2.Id);
     }
+
     private static string NormalizePhoneDigits(string phone)
     {
         string digits = new string(phone.Where(char.IsDigit).ToArray());

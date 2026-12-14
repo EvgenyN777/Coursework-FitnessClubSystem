@@ -34,11 +34,14 @@ public class Membership
         return notExpired && hasVisits;
     }
 
-    public void Extend(int extraDays, int? extraVisits)
+    public void Extend(int newMembershipTypeId, int extraDays, int? extraVisits)
     {
+        if (newMembershipTypeId <= 0)
+            throw new ArgumentException("ID тарифа должен быть положительным.");
         if (extraDays <= 0)
             throw new ArgumentException("Количество дней для продления должно быть больше 0.");
 
+        MembershipTypeId = newMembershipTypeId;
         DateTime baseDate = EndDate.Date >= DateTime.Today ? EndDate.Date : DateTime.Today;
         EndDate = baseDate.AddDays(extraDays);
 
