@@ -80,7 +80,7 @@ public class ConsoleMenu
 
     private void PrintMainMenu()
     {
-        Console.Clear();
+        Console.WriteLine();
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine("================================================");
         Console.WriteLine("      СИСТЕМА УПРАВЛЕНИЯ ФИТНЕС-КЛУБОМ");
@@ -104,8 +104,8 @@ public class ConsoleMenu
     private void HandleRegisterClient()
     {
         Console.WriteLine("--- Регистрация клиента ---");
-        string fullName = InputHelper.ReadNonEmptyString("Введите ФИО клиента: ");
-        string phone = InputHelper.ReadNonEmptyString("Введите номер телефона: ");
+        string fullName = InputHelper.ReadFullName("Введите ФИО клиента: ");
+        string phone = InputHelper.ReadPhone("Введите номер телефона: ");
 
         Client client = _service.RegisterClient(fullName, phone);
         InputHelper.PrintSuccess($"Клиент успешно зарегистрирован: {client.GetInfo()}");

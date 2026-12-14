@@ -86,4 +86,40 @@ public static class InputHelper
         Console.WriteLine(message);
         Console.ResetColor();
     }
+
+    public static string ReadFullName(string prompt)
+    {
+        while (true)
+        {
+            string input = ReadNonEmptyString(prompt);
+
+            bool validChars = input.All(c => char.IsLetter(c) || c == ' ' || c == '-');
+            bool hasLetters = input.Any(char.IsLetter);
+
+            if (validChars && hasLetters && input.Length >= 2)
+                return input;
+
+            PrintError("ФИО должно содержать только буквы, пробелы или дефис (без цифр и спецсимволов).");
+        }
+    }
+
+    public static string ReadPhone(string prompt)
+    {
+        while (true)
+        {
+            string input = ReadNonEmptyString(prompt);
+
+            bool validChars = input.All(c => char.IsDigit(c) || c == '+' || c == '-' || c == '(' || c == ')' || c == ' ');
+            bool validPlus = !input.Contains('+') || input.StartsWith('+');
+            string digits = new string(input.Where(char.IsDigit).ToArray());
+
+            bool validRussianStart = (input.StartsWith("+7") && digits.Length == 11)
+                                  || (!input.StartsWith('+') && digits.StartsWith('8') && digits.Length == 11);
+
+            if (validChars && validPlus && validRussianStart)
+                return input;
+
+            PrintError("Введите корректный российский номер телефона (начинается с +7 или 8, всего 11 цифр).");
+        }
+    }
 }

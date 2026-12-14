@@ -18,8 +18,10 @@ public class FitnessClubService
     public Client RegisterClient(string fullName, string phone)
     {
         string normalizedPhone = phone?.Trim() ?? string.Empty;
+        string targetDigits = NormalizePhoneDigits(normalizedPhone);
+
         bool phoneExists = _data.Clients.Any(c =>
-            string.Equals(c.Phone, normalizedPhone, StringComparison.OrdinalIgnoreCase));
+            NormalizePhoneDigits(c.Phone) == targetDigits);
 
         if (phoneExists)
             throw new InvalidOperationException("Клиент с таким номером телефона уже зарегистрирован.");
@@ -277,5 +279,12 @@ public class FitnessClubService
 
         RegisterVisit(client1.Id);
         RegisterVisit(client2.Id);
+    }
+    private static string NormalizePhoneDigits(string phone)
+    {
+        string digits = new string(phone.Where(char.IsDigit).ToArray());
+        if (digits.Length == 11 && digits.StartsWith('8'))
+            return "7" + digits[1..];
+        return digits;
     }
 }
